@@ -48,6 +48,6 @@ jobs:
         run: python3 -m arena.round
         env:
           MODEL_DECISION: ${{ inputs.decision }}
-          OPENAI_TRADING_ENABLED: ${{ vars.OPENAI_TRADING_ENABLED }}
-          OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_TRADING_ENABLED: ${{ vars.OPENAI_TRADING_ENABLED || (secrets.ARENA_ASTRA_API_KEY != '' && '1') || '0' }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL || 'gpt-6.2-astra' }}
+          OPENAI_API_KEY: ${{ secrets.ARENA_ASTRA_API_KEY || secrets.OPENAI_API_KEY }}

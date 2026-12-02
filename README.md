@@ -43,3 +43,7 @@ node --test tests/*.test.mjs
 ```
 
 De website gebruikt Vercel. De handelsrondes draaien in GitHub Actions. Voor lokaal gebruik serveert Node het dashboard op poort 3000 of op PORT. Standaard heeft de cloudstrategie geen betaalde API-sleutel nodig. De workflow uitschakelen in GitHub Actions pauzeert de cloudhandel en nieuwe inzendingen.
+
+### Astra 6.2 Hoog in de cloud
+
+De standaardmodus is de gepubliceerde regelstrategie. Voor een zelfstandige Astra-inferentie bij elke geplande ronde kan de beheerder een eigen OpenAI API-sleutel opslaan als repositorysecret `ARENA_ASTRA_API_KEY` in GitHub Actions. Het toevoegen van dit specifieke geheim schakelt betaalde API-inferentie in. Bij vier geplande rondes per uur zijn dat maximaal 96 geplande modelbeslissingen per etmaal. Het gebruik kan ook bij een HOLD geld kosten. Met de Actions-variabele `OPENAI_TRADING_ENABLED=0` kan dit worden gepauzeerd. Een ontbrekend of mislukt modelantwoord mag geen order opleveren. De uitslag van de competitie omvat uitsluitend handelskosten.
