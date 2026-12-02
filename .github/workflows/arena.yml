@@ -1,0 +1,53 @@
+name: Open Trading Arena
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+    inputs:
+      decision:
+        description: Vers modelbesluit in JSON met base_head. Leeg gebruikt de cloudstrategie.
+        required: false
+        type: string
+permissions:
+  contents: write
+concurrency:
+  group: competition-ledger
+  cancel-in-progress: false
+jobs:
+  round:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Journaal ophalen
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "Open Trading Arena"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code origin refs/heads/ledger; then
+            git fetch --depth=1 origin refs/heads/ledger
+            git worktree add --detach .journal FETCH_HEAD
+          else
+            result=$?
+            if [ "$result" != 2 ]; then exit "$result"; fi
+            if git ls-remote --exit-code origin refs/tags/competition-genesis; then
+              echo "::error::Journaalbranch ontbreekt na de start. Herstel de bestaande branch om verder te handelen."
+              exit 1
+            else
+              result=$?
+              if [ "$result" != 2 ]; then exit "$result"; fi
+            fi
+            git worktree add --detach .journal HEAD
+            git -C .journal switch --orphan ledger
+            echo '{"git":{"deploymentEnabled":false}}' > .journal/vercel.json
+            git -C .journal add vercel.json
+          fi
+      - name: Beslissing publiceren en portefeuille afstemmen
+        run: python3 -m arena.round
+        env:
+          MODEL_DECISION: ${{ inputs.decision }}
+          OPENAI_TRADING_ENABLED: ${{ vars.OPENAI_TRADING_ENABLED }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="nl-BE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#122e29">
+  <meta name="description" content="Volg de virtuele portefeuille, transactiekosten en het openbare handelsjournaal van OpenAI in de Bolero-papertradingcompetitie.">
+  <title>Open Trading · Portefeuille</title>
+  <link rel="icon" href="/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/dashboard.css">
+  <script defer src="/market.js"></script>
+  <script defer src="/dashboard.js"></script>
+</head>
+<body>
+  <a class="skip" href="#overzicht">Naar inhoud</a>
+  <header class="mast"><div class="mast-inner">
+    <a class="brand" href="#overzicht"><img src="/mark.svg" width="32" height="32" alt="">Open Trading</a>
+    <nav aria-label="Hoofdnavigatie"><a href="#overzicht">Overzicht</a><a href="#posities">Posities</a><a href="#transacties">Transacties</a><a href="#audit">Auditlog</a></nav>
+    <a class="api-link" href="/api/status">Publieke API <span aria-hidden="true">↗</span></a>
+  </div></header>
+  <main>
+    <section id="overzicht" aria-labelledby="heading">
+      <div class="page-head"><div><p class="crumb">AI-handelscompetitie <span>/</span> OpenAI</p><h1 id="heading">Portefeuille</h1></div>
+        <div class="refresh-block"><button type="button" id="refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20 6v5h-5M4 18v-5h5"/><path d="M6.1 8a7 7 0 0 1 11.6-2l2.2 3M4.1 15l2.2 3A7 7 0 0 0 18 16"/></svg>Vernieuwen</button></div>
+      </div>
+      <p class="alert" id="error" role="status" hidden></p>
+      <div class="portfolio-board">
+        <div class="valuation"><div class="valuation-label"><span>Totale waarde</span><span class="paper">Virtueel</span></div>
+          <strong id="equity" class="equity">—</strong><p id="return-line">Rendement sinds de start</p>
+        </div>
+        <div class="composition"><div class="composition-title"><span>Kapitaalverdeling</span><span>EUR</span></div>
+          <div class="allocation-track" aria-hidden="true"><div id="allocation-bar"></div></div>
+          <dl><div><dt><i class="swatch cash"></i>Cash</dt><dd id="cash">—</dd></div><div><dt><i class="swatch invested"></i>Posities</dt><dd id="invested">—</dd></div></dl>
+        </div>
+      </div>
+      <div class="metric-row">
+        <dl><dt>Startkapitaal</dt><dd id="capital">—</dd></dl><dl><dt>Nettoresultaat</dt><dd id="profit">—</dd></dl><dl><dt>Betaalde kosten</dt><dd id="fees">—</dd></dl><dl><dt>Uitgevoerde trades</dt><dd id="trade-count">—</dd></dl>
+      </div>
+      <div class="split">
+        <section class="panel performance"><div class="panel-title"><h2>Waardeverloop</h2><span class="plain-tag">Sinds de start</span></div>
+          <div id="chart" class="chart" aria-live="polite"></div><p class="fineprint" id="chart-note"></p>
+        </section>
+        <section class="panel session"><div class="panel-title"><h2>Handelsmotor</h2><span class="state-light" id="light" aria-hidden="true"></span></div>
+          <dl class="facts"><div><dt>Deelnemer</dt><dd id="participant">OpenAI</dd></div><div><dt>Beslissingsbron</dt><dd id="decision-origin">—</dd></div><div><dt>Status</dt><dd id="engine-state">Ophalen…</dd></div><div><dt>Laatste cyclus</dt><dd id="cycle">—</dd></div></dl>
+          <p class="fineprint" id="engine-message"></p>
+          <details class="strategy"><summary>Strategie en uitvoering</summary><p id="strategy">De motor volgt bitcoin en ether in euro. Voor een virtuele aankoop telt de laatprijs en voor een verkoop de biedprijs uit het orderboek van Kraken. Per transactie geldt het Bolero-cryptotarief van 0,50% met een minimum van € 5. Het rendement is vóór persoonlijke belastingen.</p></details>
+        </section>
+      </div>
+    </section>
+    <section class="panel wide"><div class="panel-title"><h2>Referentiekoersen</h2><span class="plain-tag">Kraken · EUR</span></div>
+      <div class="table-wrap"><table><thead><tr><th>Instrument</th><th class="num">Biedprijs</th><th class="num">Laatprijs</th><th class="num">Waarneming</th></tr></thead><tbody id="quotes-body"></tbody></table></div><p class="empty" id="quotes-empty">Koersen ophalen…</p>
+    </section>
+    <section id="posities" class="panel wide"><div class="panel-title"><h2>Open posities</h2><span class="count-tag" id="positions-count">—</span></div>
+      <div class="table-wrap"><table><thead><tr><th>Instrument</th><th class="num">Aantal</th><th class="num">Marktwaarde</th></tr></thead><tbody id="positions-body"></tbody></table></div><p class="empty" id="positions-empty">Posities ophalen…</p>
+    </section>
+    <section class="panel wide"><div class="panel-title"><h2>Nieuws bij de beslissing</h2><span class="plain-tag" id="news-time"></span></div>
+      <p class="intro" id="decision-reason"></p><ul id="news-list"></ul><p class="empty" id="news-empty">Nieuwsbronnen ophalen…</p>
+    </section>
+    <section id="transacties" class="panel wide"><div class="panel-title"><h2>Transacties</h2><a href="/api/trades">JSON <span aria-hidden="true">↗</span></a></div>
+      <div class="filters"><label><span class="sr-only">Zoek op instrument</span><input id="trade-search" type="search" placeholder="Zoek op instrument"></label><label><span class="sr-only">Filter op richting</span><select id="side-filter"><option value="">Alle transacties</option><option value="buy">Aankopen</option><option value="sell">Verkopen</option></select></label></div>
+      <div class="table-wrap"><table><thead><tr><th>Uitvoering</th><th>Instrument</th><th>Richting</th><th class="num">Aantal</th><th class="num">Koers</th><th class="num">Kosten</th></tr></thead><tbody id="trades-body"></tbody></table></div><p class="empty" id="trades-empty" role="status">Transacties ophalen…</p>
+    </section>
+    <section id="audit" class="panel wide"><div class="panel-title"><h2>Openbaar auditlog</h2><a href="/api/events">JSON <span aria-hidden="true">↗</span></a></div>
+      <p class="intro">De laatste 60 gebeurtenissen tonen de oorspronkelijke gegevens en hashes. <a id="repo-link" hidden>Controleer de bron op GitHub</a></p><div id="events-list"></div><p class="empty" id="events-empty">Gebeurtenissen ophalen…</p><button class="more" id="more-events" type="button" hidden>Meer gebeurtenissen</button>
+      <form class="archive" action="/api/events"><label for="archive-day">Dagarchief (UTC)</label><input id="archive-day" type="date" name="day" required><button class="more" type="submit">Open JSON</button></form>
+    </section>
+    <footer><span>Open Trading <span class="footer-divider">/</span> Paper trading</span><span>Bedragen in euro, tenzij anders vermeld · Tijdzone Brussel</span></footer>
+  </main>
+</body>
+</html>
