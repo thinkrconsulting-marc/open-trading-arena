@@ -17,3 +17,11 @@ test('Verwerpt ongeldige invoer en rapporteert bronuitval', async () => {
   assert.equal((await readFeed('events', new URLSearchParams({day:'../status'}))).status, 400);
   assert.equal((await readFeed('status', new URLSearchParams(), async () => { throw Error(); })).status, 503);
 });
+
+test('De actuele branch krijgt een kort cachevenster voor onafhankelijke waarnemers', async () => {
+  const result = await readFeed('events', new URLSearchParams(), async url => {
+    assert.match(url, /events\.json\?window=\d+$/);
+    return Response.json({events:[]});
+  });
+  assert.equal(result.status, 200);
+});

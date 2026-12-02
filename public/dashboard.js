@@ -183,6 +183,8 @@ async function refresh() {
     const [status, trades, events] = await Promise.all(["/api/status","/api/trades","/api/events"].map(getJSON));
     if (!Array.isArray(status.positions) || !Array.isArray(status.history) ||
         !Array.isArray(trades.trades) || !Array.isArray(events.events)) throw new Error("Ongeldig API-antwoord");
+    if ((status.latest_hash && events.events.at(-1)?.hash !== status.latest_hash) ||
+        status.trade_count !== trades.trades.length) throw new Error("Het journaal wordt bijgewerkt.");
     snapshot = { status, trades: trades.trades, events: events.events.slice(-60) };
     drawAccount(status); drawSession(status); drawChart(status.history);
     drawPositions(status.positions); drawTrades(); drawEvents(); drawQuotes(status.quotes); drawNews(snapshot.events);
